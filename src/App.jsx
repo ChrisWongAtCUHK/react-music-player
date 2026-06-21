@@ -29,6 +29,7 @@ function App() {
 
     player.current.play()
     setPlaying(true)
+    setIndex(songs.indexOf((song) => song.src === player.current.src))
   }
 
   const pause = () => {
