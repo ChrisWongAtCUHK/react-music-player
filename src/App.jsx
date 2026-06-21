@@ -67,7 +67,7 @@ function App() {
       </header>
       <main>
         <section className="player">
-          <h2 className="song-title">{`${songs[index].title} - ${songs[index].artist}`}</h2>
+          <h2 className="song-title">{`${current.title} - ${current.artist}`}</h2>
           <div className="controls">
             <button className="prev" onClick={() => prev()}>
               Prev
