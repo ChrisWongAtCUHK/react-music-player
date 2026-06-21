@@ -3,6 +3,7 @@ import './App.css'
 
 function App() {
   const current = useRef({})
+  const player = useRef(new Audio())
   const [index] = useState(0)
   const [songs] = useState([
     {
@@ -19,10 +20,17 @@ function App() {
 
   useEffect(() => {
     current.current = songs[index]
-    const player = new Audio(current.current.src)
-    player.play()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+    const currentPlayer = player.current
+    currentPlayer.src = current.current.src
+    currentPlayer.play()
+    console.log('🟢 useEffect Setup Triggered') // Track setup
+
+    return () => {
+      console.log('🔴 useEffect Cleanup Triggered') // Track cleanup
+      currentPlayer.pause()
+      currentPlayer.src = ''
+    }
+  }, [songs, index])
 
   return (
     <div className="app">
@@ -31,7 +39,7 @@ function App() {
       </header>
       <main>
         <section className="player">
-          <h2 className="song-title">Test</h2>
+          <h2 className="song-title">{`${songs[index].title} - ${songs[index].artist}`}</h2>
         </section>
       </main>
     </div>
