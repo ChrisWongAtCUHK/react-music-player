@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import './App.css'
 
 const SONGS = [
@@ -60,6 +60,25 @@ function App() {
     setCurrent(song)
     setIndex(i)
   }
+
+  useEffect(() => {
+    const audio = player.current
+    if (!audio) return
+
+    const onEnded = () => {
+      setIndex((prev) => {
+        const next = (prev + 1) % SONGS.length
+        audio.src = SONGS[next].src
+        audio.play()
+
+        return next
+      })
+    }
+
+    audio.addEventListener('ended', onEnded)
+
+    return () => audio.removeEventListener('ended', onEnded)
+  }, [])
 
   return (
     <div className="app">
