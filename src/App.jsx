@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef } from 'react'
 import './App.css'
 
 const SONGS = [
@@ -22,14 +22,36 @@ function App() {
   const [isPlaying, setPlaying] = useState(false)
 
   const play = (song) => {
+    const audio = player.current
     if (song && song.src !== undefined) {
       setCurrent(song)
-      player.current.src = song.src
+      audio.src = song.src
     }
 
-    player.current.play()
+    audio.play()
     setPlaying(true)
-    setIndex(songs.indexOf((song) => song.src === player.current.src))
+    let songIndex = 0
+    for (let i = 0; i < songs.length; i++) {
+      if (
+        songs[i].src.split('/')[songs[i].src.split('/').length - 1] ===
+        audio.src.split('/')[audio.src.split('/').length - 1]
+      ) {
+        songIndex = i
+      }
+    }
+
+    setIndex(songIndex)
+
+    audio.addEventListener('ended', () => {
+      const next = (songIndex + 1) % songs.length
+      const nextSong = songs[next]
+
+      audio.src = nextSong.src
+      audio.play()
+
+      setIndex(next)
+      setCurrent(nextSong)
+    })
   }
 
   const pause = () => {
@@ -60,25 +82,6 @@ function App() {
     setCurrent(song)
     setIndex(i)
   }
-
-  useEffect(() => {
-    const audio = player.current
-    if (!audio) return
-
-    const onEnded = () => {
-      setIndex((prev) => {
-        const next = (prev + 1) % SONGS.length
-        audio.src = SONGS[next].src
-        audio.play()
-
-        return next
-      })
-    }
-
-    audio.addEventListener('ended', onEnded)
-
-    return () => audio.removeEventListener('ended', onEnded)
-  }, [])
 
   return (
     <div className="app">
