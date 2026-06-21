@@ -1,27 +1,29 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useRef } from 'react'
 import './App.css'
 
+const SONGS = [
+  {
+    title: 'Grateful',
+    artist: 'Neffex',
+    src: './assets/neffex-grateful.mp3',
+  },
+  {
+    title: 'Invincible',
+    artist: 'Deaf Kev',
+    src: './assets/deaf-kev-invincible.mp3',
+  },
+]
+
 function App() {
-  const current = useRef({})
-  const player = useRef(new Audio())
-  const [index] = useState(0)
-  const [songs] = useState([
-    {
-      title: 'Grateful',
-      artist: 'Neffex',
-      src: './assets/neffex-grateful.mp3',
-    },
-    {
-      title: 'Invincible',
-      artist: 'Deaf Kev',
-      src: './assets/deaf-kev-invincible.mp3',
-    },
-  ])
+  const player = useRef(new Audio(SONGS[0].src))
+  const [current, setCurrent] = useState(SONGS[0])
+  const [index, setIndex] = useState(0)
+  const [songs] = useState(SONGS)
   const [isPlaying, setPlaying] = useState(false)
 
   const play = (song) => {
     if (song && song.src !== undefined) {
-      current.current = song
+      setCurrent(song)
       player.current.src = song.src
     }
 
@@ -34,15 +36,29 @@ function App() {
     setPlaying(false)
   }
 
-  useEffect(() => {
-    current.current = songs[index]
-    const currentPlayer = player.current
-    currentPlayer.src = current.current.src
-
-    return () => {
-      currentPlayer.src = ''
+  const next = () => {
+    let i = index + 1
+    if (i > songs.length - 1) {
+      i = 0
     }
-  }, [songs, index])
+
+    const song = songs[i]
+    play(song)
+    setCurrent(song)
+    setIndex(i)
+  }
+
+  const prev = () => {
+    let i = index - 1
+    if (i < 0) {
+      i = songs.length - 1
+    }
+
+    const song = songs[i]
+    play(song)
+    setCurrent(song)
+    setIndex(i)
+  }
 
   return (
     <div className="app">
@@ -53,7 +69,9 @@ function App() {
         <section className="player">
           <h2 className="song-title">{`${songs[index].title} - ${songs[index].artist}`}</h2>
           <div className="controls">
-            <button className="prev">Prev</button>
+            <button className="prev" onClick={() => prev()}>
+              Prev
+            </button>
             {!isPlaying ? (
               <button className="play" onClick={() => play()}>
                 Play
@@ -63,8 +81,22 @@ function App() {
                 Pause
               </button>
             )}
-            <button className="next">Next</button>
+            <button className="next" onClick={() => next()}>
+              Next
+            </button>
           </div>
+        </section>
+        <section className="playlist">
+          <h3>The Playlist</h3>
+          {songs.map((song) => {
+            return (
+              <button
+                key={song.src}
+                onClick={() => play(song)}
+                className={`${song}.src === ${current}.src ? 'song playing' : 'song'`}
+              >{`${song.title} - ${song.artist}`}</button>
+            )
+          })}
         </section>
       </main>
     </div>
