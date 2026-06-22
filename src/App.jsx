@@ -90,7 +90,9 @@ function App() {
       </header>
       <main>
         <section className="player">
-          <h2 className="song-title">{`${current.title} - ${current.artist}`}</h2>
+          <h2 className="song-title">
+            {current.title}&nbsp;-&nbsp;<span>{current.artist}</span>
+          </h2>
           <div className="controls">
             <button className="prev" onClick={() => prev()}>
               Prev
@@ -116,7 +118,7 @@ function App() {
               <button
                 key={song.src}
                 onClick={() => play(song)}
-                className={`${song}.src === ${current}.src ? 'song playing' : 'song'`}
+                className={song.src === current.src ? 'song playing' : 'song'}
               >{`${song.title} - ${song.artist}`}</button>
             )
           })}
